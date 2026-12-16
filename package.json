@@ -1,0 +1,8 @@
+{
+  "name": "medi-care",
+  "version": "1.0.0",
+  "description": "Medical practice management demo (front-end only)",
+  "private": true,
+  "scripts": { "test": "node --test tests/" },
+  "engines": { "node": ">=18" }
+}
