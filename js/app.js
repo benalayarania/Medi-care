@@ -151,22 +151,22 @@
     var next = upcoming[0];
     return "<h1>" + VIEW_LABELS.dashboard + "</h1>" +
       '<div class="stat-row">' +
-      stat("tint-lilac", role === "patient" ? 1 : state.patients.length, role === "patient" ? "My record" : "Total patients", "patients") +
-      stat("tint-yellow", todays.length, "Appointments today", "appointments") +
-      stat("tint-pink", upcoming.length, "Upcoming", "appointments") +
-      stat("tint-blue", money(totals.unpaid), "Unpaid", "billing") + "</div>" +
+      stat("tint-lilac", role === "patient" ? 1 : state.patients.length, role === "patient" ? "Mon dossier" : "Total patients", "patients") +
+      stat("tint-yellow", todays.length, "Rendez-vous aujourd'hui", "appointments") +
+      stat("tint-pink", upcoming.length, "À venir", "appointments") +
+      stat("tint-blue", money(totals.unpaid), "Impayé", "billing") + "</div>" +
       '<div class="dash-grid">' +
-      '<section class="panel"><h2>Appointments summary</h2><div class="donut-wrap"><div class="donut" style="background:' + donut + '" role="img" aria-label="' + counts["prévu"] + " scheduled, " + counts["terminé"] + " done, " + counts["annulé"] + ' cancelled"><span>' + total + '</span></div>' +
-      '<ul class="legend"><li><i style="background:#2f4bd8"></i>Scheduled <b>' + counts["prévu"] + '</b></li><li><i style="background:#f4b942"></i>Done <b>' + counts["terminé"] + '</b></li><li><i style="background:#d9dff7"></i>Cancelled <b>' + counts["annulé"] + "</b></li></ul></div></section>" +
-      '<section class="panel"><h2>Today</h2>' + todayList(todays) + "</section>" +
-      '<section class="panel next"><h2>Next appointment</h2>' + (next ? '<div class="next-body">' + avatar(patientName(next.patientId), 1) + "<div><strong>" + e(patientName(next.patientId)) + "</strong><p>" + e(next.date) + " · " + e(next.time) + "</p><p>" + e(next.reason) + "</p></div></div>" : '<p class="empty">Nothing scheduled.</p>') + "</section>" +
+      '<section class="panel"><h2>Résumé des rendez-vous</h2><div class="donut-wrap"><div class="donut" style="background:' + donut + '" role="img" aria-label="' + counts["prévu"] + " prévus, " + counts["terminé"] + " terminés, " + counts["annulé"] + ' annulés"><span>' + total + '</span></div>' +
+      '<ul class="legend"><li><i style="background:#2f4bd8"></i>Prévus <b>' + counts["prévu"] + '</b></li><li><i style="background:#f4b942"></i>Terminés <b>' + counts["terminé"] + '</b></li><li><i style="background:#d9dff7"></i>Annulés <b>' + counts["annulé"] + "</b></li></ul></div></section>" +
+      '<section class="panel"><h2>Aujourd'hui</h2>' + todayList(todays) + "</section>" +
+      '<section class="panel next"><h2>Prochain rendez-vous</h2>' + (next ? '<div class="next-body">' + avatar(patientName(next.patientId), 1) + "<div><strong>" + e(patientName(next.patientId)) + "</strong><p>" + e(next.date) + " · " + e(next.time) + "</p><p>" + e(next.reason) + "</p></div></div>" : '<p class="empty">Rien de prévu.</p>') + "</section>" +
       "</div>";
   }
   function stat(tint, num, lbl, view) {
     return '<button type="button" class="stat ' + tint + '" data-goto="' + view + '"><span class="stat-ico">' + icon(view) + '</span><span class="stat-num">' + e(num) + '</span><span class="stat-lbl">' + lbl + "</span></button>";
   }
   function todayList(list) {
-    if (!list.length) return '<p class="empty">No appointments today.</p>';
+    if (!list.length) return '<p class="empty">Aucun rendez-vous aujourd'hui.</p>';
     return '<ul class="today">' + list.map(function (a, i) {
       return "<li>" + avatar(patientName(a.patientId), i) + "<div><strong>" + e(patientName(a.patientId)) + "</strong><span>" + e(a.reason) + '</span></div><span class="time">' + e(a.time) + "</span></li>";
     }).join("") + "</ul>";
