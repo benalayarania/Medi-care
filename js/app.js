@@ -32,6 +32,17 @@
   var role = "doctor";
   var current = "dashboard";
   var e = L.escapeHtml;
+  var ICON = {
+    dashboard: '<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',
+    patients: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c0-4 3.6-6 8-6s8 2 8 6z"/>',
+    appointments: '<path d="M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
+    records: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',
+    billing: '<path d="M3 6h18v12H3zM3 10h18M7 15h3"/>'
+  };
+  function icon(v) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICON[v] + "</svg>"; }
+  var TINTS = ["tint-pink", "tint-lilac", "tint-yellow", "tint-blue"];
+  function initials(n) { return String(n).replace(/\(.*\)/, "").trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join(""); }
+  function avatar(name, i) { return '<span class="avatar ' + TINTS[(i || 0) % 4] + '" aria-hidden="true">' + e(initials(name)) + "</span>"; }
 
   function load() {
     try {
@@ -95,7 +106,7 @@
     var views = perms().views;
     if (views.indexOf(current) === -1) current = "dashboard";
     el.nav.innerHTML = views.map(function (v) {
-      return '<button type="button" data-view="' + v + '"' + (v === current ? ' aria-current="page"' : "") + ">" + VIEW_LABELS[v] + "</button>";
+      return '<button type="button" data-view="' + v + '"' + (v === current ? ' aria-current="page"' : "") + ' title="' + VIEW_LABELS[v] + '"><span class="nav-ico">' + icon(v) + '</span><span class="nav-txt">' + VIEW_LABELS[v] + "</span></button>";
     }).join("");
   }
   el.nav.addEventListener("click", function (ev) {
@@ -104,6 +115,11 @@
     current = b.dataset.view;
     render();
     el.main.focus();
+  });
+  el.view.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-goto]");
+    if (!b || perms().views.indexOf(b.dataset.goto) === -1) return;
+    current = b.dataset.goto; render(); el.main.focus();
   });
   el.role.addEventListener("change", function () { role = el.role.value; render(); });
   el.reset.addEventListener("click", function () {
@@ -126,21 +142,41 @@
     var todays = L.appointmentsOn(appts, today);
     var totals = L.invoiceTotals(scoped(state.invoices));
     var upcoming = L.sortAppointments(appts.filter(function (a) { return a.status === "prévu" && a.date >= today; }));
+    var counts = { "prévu": 0, "terminé": 0, "annulé": 0 };
+    appts.forEach(function (a) { counts[a.status] = (counts[a.status] || 0) + 1; });
+    var total = appts.length;
+    var p1 = total ? Math.round(counts["prévu"] / total * 100) : 0;
+    var p2 = total ? Math.round(counts["terminé"] / total * 100) : 0;
+    var donut = total ? "conic-gradient(#2f4bd8 0 " + p1 + "%, #f4b942 " + p1 + "% " + (p1 + p2) + "%, #d9dff7 " + (p1 + p2) + "% 100%)" : "#e8eaf3";
+    var next = upcoming[0];
     return "<h1>" + VIEW_LABELS.dashboard + "</h1>" +
-      '<div class="cards">' +
-      card(role === "patient" ? 1 : state.patients.length, role === "patient" ? "Mon dossier" : "Patients") +
-      card(todays.length, "Rendez-vous aujourd'hui") +
-      card(upcoming.length, "Rendez-vous à venir") +
-      card(money(totals.unpaid), "Montant impayé") +
-      "</div>" +
-      '<section class="panel"><h2>Rendez-vous du jour</h2>' + apptTable(todays, false) + "</section>";
+      '<div class="stat-row">' +
+      stat("tint-lilac", role === "patient" ? 1 : state.patients.length, role === "patient" ? "My record" : "Total patients", "patients") +
+      stat("tint-yellow", todays.length, "Appointments today", "appointments") +
+      stat("tint-pink", upcoming.length, "Upcoming", "appointments") +
+      stat("tint-blue", money(totals.unpaid), "Unpaid", "billing") + "</div>" +
+      '<div class="dash-grid">' +
+      '<section class="panel"><h2>Appointments summary</h2><div class="donut-wrap"><div class="donut" style="background:' + donut + '" role="img" aria-label="' + counts["prévu"] + " scheduled, " + counts["terminé"] + " done, " + counts["annulé"] + ' cancelled"><span>' + total + '</span></div>' +
+      '<ul class="legend"><li><i style="background:#2f4bd8"></i>Scheduled <b>' + counts["prévu"] + '</b></li><li><i style="background:#f4b942"></i>Done <b>' + counts["terminé"] + '</b></li><li><i style="background:#d9dff7"></i>Cancelled <b>' + counts["annulé"] + "</b></li></ul></div></section>" +
+      '<section class="panel"><h2>Today</h2>' + todayList(todays) + "</section>" +
+      '<section class="panel next"><h2>Next appointment</h2>' + (next ? '<div class="next-body">' + avatar(patientName(next.patientId), 1) + "<div><strong>" + e(patientName(next.patientId)) + "</strong><p>" + e(next.date) + " · " + e(next.time) + "</p><p>" + e(next.reason) + "</p></div></div>" : '<p class="empty">Nothing scheduled.</p>') + "</section>" +
+      "</div>";
+  }
+  function stat(tint, num, lbl, view) {
+    return '<button type="button" class="stat ' + tint + '" data-goto="' + view + '"><span class="stat-ico">' + icon(view) + '</span><span class="stat-num">' + e(num) + '</span><span class="stat-lbl">' + lbl + "</span></button>";
+  }
+  function todayList(list) {
+    if (!list.length) return '<p class="empty">No appointments today.</p>';
+    return '<ul class="today">' + list.map(function (a, i) {
+      return "<li>" + avatar(patientName(a.patientId), i) + "<div><strong>" + e(patientName(a.patientId)) + "</strong><span>" + e(a.reason) + '</span></div><span class="time">' + e(a.time) + "</span></li>";
+    }).join("") + "</ul>";
   }
   function card(num, lbl) { return '<div class="card"><div class="num">' + e(num) + '</div><div class="lbl">' + lbl + "</div></div>"; }
 
   function viewPatients() {
     var canWrite = perms().write.patients;
-    var rows = state.patients.map(function (p) {
-      return "<tr><td>" + e(p.name) + "</td><td>" + e(p.birthDate) + "</td><td>" + e(p.phone) + "</td><td>" + e(p.note) + "</td><td>" +
+    var rows = state.patients.map(function (p, i) {
+      return "<tr><td class=\"who\">" + avatar(p.name, i) + e(p.name) + "</td><td>" + e(p.birthDate) + "</td><td>" + e(p.phone) + "</td><td>" + e(p.note) + "</td><td>" +
         (canWrite ? '<button class="btn btn-sm btn-danger" data-del-patient="' + e(p.id) + '" type="button">Supprimer</button>' : "") + "</td></tr>";
     }).join("");
     return "<h1>" + VIEW_LABELS.patients + "</h1>" +
