@@ -1,37 +1,16 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Medi-Care — Gestion de cabinet médical (démo)</title>
-  <meta name="description" content="Démo de gestion de cabinet médical : patients, rendez-vous, dossiers médicaux et facturation, avec des rôles médecin, secrétaire et patient.">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=4">
-</head>
-<body>
-  <a class="skip" href="#main">Aller au contenu</a>
-  <div class="app">
-    <aside class="sidebar" aria-label="Navigation principale">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">+</span> Medi-Care</div>
-      <label class="role-label" for="role">Rôle (démo)</label>
-      <select id="role">
-        <option value="doctor">Médecin</option>
-        <option value="secretary">Secrétaire</option>
-        <option value="patient">Patient</option>
-      </select>
-      <nav id="nav" aria-label="Sections"></nav>
-      <button id="reset" class="btn btn-ghost" type="button">Réinitialiser les données</button>
-    </aside>
-
-    <main id="main" tabindex="-1">
-      <p class="notice" role="note">Démo front-end : aucun serveur, aucune authentification réelle. Les données sont <strong>fictives</strong>, stockées uniquement dans votre navigateur (localStorage). N'y saisissez pas de vraies données de santé.</p>
-      <div id="view"></div>
-    </main>
-  </div>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <script src="js/logic.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Application de démonstration pour gérer un cabinet médical : patients, rendez-vous, dossiers et facturation. Données fictives." />
+    <meta name="theme-color" content="#0d2f33" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Medi-Care</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Cette application a besoin de JavaScript.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

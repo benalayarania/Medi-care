@@ -1,11 +1,11 @@
-# OS / editor
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
-
-# Dependencies / secrets
-node_modules/
+node_modules
+dist
+*.local
+*.log
 .env
 .env.*
 !.env.example
+.DS_Store
+Thumbs.db
+.vscode
+.idea
