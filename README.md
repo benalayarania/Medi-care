@@ -71,3 +71,7 @@ Les 11 tests couvrent la logique métier (`js/logic.js`) : validation des dates/
 ## Auteur
 
 Rania Ben Alaya — [@benalayarania](https://github.com/benalayarania)
+## License
+
+Released under the [MIT License](LICENSE).
+
